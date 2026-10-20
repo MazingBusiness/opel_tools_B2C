@@ -8,10 +8,12 @@ const AUTH_ME_QUERY_KEY = ['auth', 'me']
 
 /**
  * @param {string} identifier
+ * @param {{ prefer?: 'sms' }} [options] prefer 'sms' = "Resend by SMS" (skip WhatsApp)
  * @returns {Promise<import('./types.js').OtpRequestResponse>}
  */
-export async function requestOtp(identifier) {
-  const { data } = await apiClient.post(AUTH_ENDPOINTS.otpRequest, { identifier })
+export async function requestOtp(identifier, options = {}) {
+  const body = options.prefer ? { identifier, prefer: options.prefer } : { identifier }
+  const { data } = await apiClient.post(AUTH_ENDPOINTS.otpRequest, body)
   return data
 }
 

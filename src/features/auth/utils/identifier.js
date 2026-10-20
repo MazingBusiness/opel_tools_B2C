@@ -33,6 +33,18 @@ export function parseIndianPhone(raw) {
 }
 
 /**
+ * "919876543210" → "+91 98765 43210" (display only). Other values pass through.
+ * @param {string} identifier
+ */
+export function formatIdentifierForDisplay(identifier) {
+  const value = String(identifier ?? '')
+  if (/^91[6-9]\d{9}$/.test(value)) {
+    return `+91 ${value.slice(2, 7)} ${value.slice(7)}`
+  }
+  return value
+}
+
+/**
  * @param {string} raw
  * @returns {{ ok: true, identifier: string, kind: 'email' | 'phone' } | { ok: false, error: string }}
  */

@@ -6,21 +6,44 @@ import { useUiStore } from '../../../app/store/useUiStore'
 import { useAuthStore } from '../../../app/store/useAuthStore'
 import { useProfileStore } from '../../../app/store/useProfileStore'
 import { getErrorMessage } from '../../../shared/api/client'
-import { parseIdentifier } from '../utils/identifier'
+import { formatIdentifierForDisplay, parseIdentifier } from '../utils/identifier'
 import { useRequestOtpMutation, useVerifyOtpMutation } from '../api/hooks'
 import AuthIdentifierStep from './AuthIdentifierStep'
 import AuthOtpStep from './AuthOtpStep'
 
 const EMPTY_OTP = ['', '', '', '', '', '']
-const DEFAULT_RESEND_COOLDOWN_SECONDS = 120
+const DEFAULT_RESEND_COOLDOWN_SECONDS = 45
 
 /**
- * @param {unknown} expiresIn
+ * @param {unknown} seconds
  */
-function normalizeExpiresIn(expiresIn) {
-  const n = Number(expiresIn)
+function normalizeCooldown(seconds) {
+  const n = Number(seconds)
   if (!Number.isFinite(n) || n <= 0) return DEFAULT_RESEND_COOLDOWN_SECONDS
   return Math.floor(n)
+}
+
+/**
+ * Server cooldown (429 { retry_after }) → seconds, else null.
+ * @param {unknown} err
+ */
+function retryAfterFrom(err) {
+  const response = /** @type {{ response?: { status?: number, data?: { retry_after?: unknown } } }} */ (err)?.response
+  if (response?.status !== 429) return null
+  const n = Number(response.data?.retry_after)
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : null
+}
+
+/**
+ * Accepted ≠ delivered: copy never promises delivery.
+ * @param {string | undefined} delivery
+ * @param {string} identifier
+ */
+function sentMessage(delivery, identifier) {
+  const who = formatIdentifierForDisplay(identifier)
+  if (delivery === 'whatsapp') return `We've sent a code to WhatsApp on ${who}`
+  if (delivery === 'sms' || delivery === 'log') return `We've sent a code by SMS to ${who}`
+  return `We've sent a code to ${who}`
 }
 
 export default function AuthModal() {
@@ -42,6 +65,7 @@ export default function AuthModal() {
     DEFAULT_RESEND_COOLDOWN_SECONDS,
   )
   const [resendEpoch, setResendEpoch] = useState(0)
+  const [delivery, setDelivery] = useState(/** @type {string | undefined} */ (undefined))
   const titleId = useId()
 
   const busy = requestOtp.isPending || verifyOtp.isPending
@@ -82,10 +106,10 @@ export default function AuthModal() {
   if (!isOpen) return null
 
   /**
-   * @param {number} expiresIn
+   * @param {unknown} seconds
    */
-  function startResendCooldown(expiresIn) {
-    setResendCooldownSeconds(normalizeExpiresIn(expiresIn))
+  function startResendCooldown(seconds) {
+    setResendCooldownSeconds(normalizeCooldown(seconds))
     setResendEpoch((epoch) => epoch + 1)
   }
 
@@ -125,12 +149,13 @@ export default function AuthModal() {
 
     setError('')
     try {
-      const data = await requestOtp.mutateAsync(parsed.identifier)
+      const data = await requestOtp.mutateAsync({ identifier: parsed.identifier })
       setResolvedIdentifier(parsed.identifier)
+      setDelivery(data.delivery)
       setDigits(EMPTY_OTP)
-      startResendCooldown(data.expires_in)
+      startResendCooldown(data.resend_after)
       setStep('otp')
-      toast.success(`OTP sent to ${parsed.identifier}`)
+      toast.success(sentMessage(data.delivery, parsed.identifier))
     } catch (err) {
       setError(getErrorMessage(err, 'Could not send OTP. Please try again.'))
     }
@@ -163,15 +188,21 @@ export default function AuthModal() {
     }
   }
 
-  async function handleResend() {
+  /**
+   * @param {{ prefer?: 'sms' }} [options]
+   */
+  async function handleResend(options = {}) {
     if (busy || !resolvedIdentifier) return
     setDigits(EMPTY_OTP)
     setError('')
     try {
-      const data = await requestOtp.mutateAsync(resolvedIdentifier)
-      startResendCooldown(data.expires_in)
-      toast.success(`OTP resent to ${resolvedIdentifier}`)
+      const data = await requestOtp.mutateAsync({ identifier: resolvedIdentifier, ...options })
+      setDelivery(data.delivery)
+      startResendCooldown(data.resend_after)
+      toast.success(sentMessage(data.delivery, resolvedIdentifier))
     } catch (err) {
+      const wait = retryAfterFrom(err)
+      if (wait) startResendCooldown(wait)
       setError(getErrorMessage(err, 'Could not resend OTP. Please try again.'))
     }
   }
@@ -183,6 +214,7 @@ export default function AuthModal() {
     setError('')
     setResendCooldownSeconds(DEFAULT_RESEND_COOLDOWN_SECONDS)
     setResendEpoch(0)
+    setDelivery(undefined)
   }
 
   function handleGoogle() {
@@ -234,6 +266,7 @@ export default function AuthModal() {
           <AuthOtpStep
             titleId={titleId}
             identifier={resolvedIdentifier}
+            delivery={delivery}
             digits={digits}
             error={error}
             busy={busy}
@@ -244,7 +277,8 @@ export default function AuthModal() {
               if (error) setError('')
             }}
             onVerify={handleVerify}
-            onResend={handleResend}
+            onResend={() => handleResend()}
+            onResendSms={() => handleResend({ prefer: 'sms' })}
             onBack={handleBack}
           />
         )}

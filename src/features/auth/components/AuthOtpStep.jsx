@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { formatIdentifierForDisplay } from '../utils/identifier'
 
 /**
  * @param {number} totalSeconds
@@ -13,6 +14,7 @@ function formatCountdown(totalSeconds) {
  * @param {{
  *   titleId: string,
  *   identifier: string,
+ *   delivery?: string,
  *   digits: string[],
  *   error: string,
  *   busy?: boolean,
@@ -21,20 +23,23 @@ function formatCountdown(totalSeconds) {
  *   onDigitsChange: (digits: string[]) => void,
  *   onVerify: (event: React.FormEvent) => void,
  *   onResend: () => void,
+ *   onResendSms?: () => void,
  *   onBack: () => void,
  * }} props
  */
 export default function AuthOtpStep({
   titleId,
   identifier,
+  delivery,
   digits,
   error,
   busy = false,
-  resendCooldownSeconds = 120,
+  resendCooldownSeconds = 45,
   resendEpoch = 0,
   onDigitsChange,
   onVerify,
   onResend,
+  onResendSms,
   onBack,
 }) {
   const inputsRef = useRef([])
@@ -122,7 +127,12 @@ export default function AuthOtpStep({
         Enter OTP
       </h2>
       <p className="mt-1 text-sm text-ink-muted">
-        We sent a code to <span className="font-semibold text-ink">{identifier}</span>
+        {delivery === 'whatsapp'
+          ? "We've sent a code to WhatsApp on "
+          : delivery === 'sms' || delivery === 'log'
+            ? "We've sent a code by SMS to "
+            : "We've sent a code to "}
+        <span className="font-semibold text-ink">{formatIdentifierForDisplay(identifier)}</span>
       </p>
 
       <form onSubmit={onVerify} className="mt-5 flex flex-col gap-4">
@@ -174,6 +184,19 @@ export default function AuthOtpStep({
             ? `Resend in ${formatCountdown(secondsLeft)}`
             : 'Resend OTP'}
         </button>
+        {delivery === 'whatsapp' && onResendSms ? (
+          <>
+            {' · '}
+            <button
+              type="button"
+              onClick={onResendSms}
+              disabled={resendDisabled}
+              className="font-semibold text-brand transition hover:text-brand-dark disabled:opacity-60"
+            >
+              Resend by SMS
+            </button>
+          </>
+        ) : null}
       </p>
     </div>
   )

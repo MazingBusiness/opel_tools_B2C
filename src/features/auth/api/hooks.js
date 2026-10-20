@@ -25,7 +25,9 @@ export function applyAuthSession(data, method = 'otp') {
 
 export function useRequestOtpMutation() {
   return useMutation({
-    mutationFn: (/** @type {string} */ identifier) => requestOtp(identifier),
+    mutationFn: (
+      /** @type {{ identifier: string, prefer?: 'sms' }} */ { identifier, prefer },
+    ) => requestOtp(identifier, prefer ? { prefer } : {}),
   })
 }
 

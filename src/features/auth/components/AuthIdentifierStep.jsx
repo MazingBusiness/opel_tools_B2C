@@ -35,6 +35,9 @@ export default function AuthIdentifierStep({
         <p className="mt-1 text-sm text-ink-muted">
           Use your phone or email — one step to get started.
         </p>
+        <p className="mt-1 text-xs text-ink-muted">
+          Phone codes are sent on WhatsApp, or by SMS.
+        </p>
       </div>
 
       <form onSubmit={onContinue} className="flex flex-col gap-3">

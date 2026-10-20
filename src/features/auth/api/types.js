@@ -15,7 +15,9 @@
  * @typedef {{
  *   ok: boolean,
  *   channel: 'email' | 'phone' | string,
+ *   delivery?: 'email' | 'whatsapp' | 'sms' | 'log',
  *   expires_in: number,
+ *   resend_after?: number,
  * }} OtpRequestResponse
  *
  * @typedef {{
