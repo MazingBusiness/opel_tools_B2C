@@ -1,6 +1,6 @@
 import HeroCarousel from '../../../shared/components/HeroCarousel'
-import { heroSlides } from '../data/heroSlides'
 
-export default function HeroSlider() {
-  return <HeroCarousel slides={heroSlides} />
+/** @param {{ slides: Array<{ id: string, imageUrl: string, linkUrl?: string }> }} props */
+export default function HeroSlider({ slides }) {
+  return <HeroCarousel slides={slides} />
 }

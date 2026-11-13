@@ -64,9 +64,11 @@ export default function ProductCard({
               event.currentTarget.src = PLACEHOLDER
             }}
           />
-          <span className="absolute left-2 top-2 rounded-md bg-surface/95 px-1.5 py-0.5 shadow-sm ring-1 ring-black/5">
-            <StarRating rating={rating} reviewCount={reviewCount} />
-          </span>
+          {reviewCount > 0 ? (
+            <span className="absolute left-2 top-2 rounded-md bg-surface/95 px-1.5 py-0.5 shadow-sm ring-1 ring-black/5">
+              <StarRating rating={rating} reviewCount={reviewCount} />
+            </span>
+          ) : null}
         </Link>
         <button
           type="button"

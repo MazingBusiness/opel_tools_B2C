@@ -48,16 +48,22 @@ function BrandStrip({ brands }) {
               className="group flex flex-col items-center gap-2 text-center"
             >
               <span className="flex size-14 items-center justify-center overflow-hidden rounded-md border border-white/15 bg-white/5 transition group-hover:border-highlight/60 group-hover:bg-white/10 sm:size-16">
-                <img
-                  src={brand.logoUrl}
-                  alt=""
-                  className="size-full object-cover"
-                  loading="lazy"
-                  onError={(event) => {
-                    event.currentTarget.onerror = null
-                    event.currentTarget.src = BRAND_PLACEHOLDER
-                  }}
-                />
+                {brand.logoUrl ? (
+                  <img
+                    src={brand.logoUrl}
+                    alt=""
+                    className="size-full object-cover"
+                    loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.onerror = null
+                      event.currentTarget.src = BRAND_PLACEHOLDER
+                    }}
+                  />
+                ) : (
+                  <span className="text-lg font-bold text-highlight" aria-hidden>
+                    {brand.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                )}
               </span>
               <span className="text-xs font-medium text-white/90 group-hover:text-highlight">
                 {brand.name}
@@ -164,7 +170,7 @@ function ProductCarousel({ products }) {
  * @param {{
  *   title: string,
  *   viewAllHref: string,
- *   brands: Array<{ id: string, name: string, logoUrl: string, href: string }>,
+ *   brands: Array<{ id: string, name: string, logoUrl: string | null, href: string }>,
  *   featuredSubCategories: Array<{ id: string, title: string, imageUrl: string, href: string }>,
  *   products: Array<object>,
  * }} props
