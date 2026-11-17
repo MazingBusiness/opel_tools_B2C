@@ -87,7 +87,7 @@ function SpotlightProductCarousel({ products }) {
  * @param {{
  *   title: string,
  *   viewAllHref: string,
- *   brands?: Array<{ id: string, name: string, logoUrl: string, href: string }>,
+ *   brands?: Array<{ id: string, name: string, logoUrl: string | null, href: string }>,
  *   products?: Array<object>,
  *   muted?: boolean,
  * }} props
@@ -129,17 +129,23 @@ export default function ChildSpotlightRow({
                 to={item.href}
                 className="group inline-flex items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5 transition hover:border-brand/40 hover:shadow-sm"
               >
-                <span className="flex size-8 shrink-0 overflow-hidden rounded border border-border bg-surface-muted sm:size-9">
-                  <img
-                    src={item.logoUrl}
-                    alt=""
-                    className="size-full object-cover"
-                    loading="lazy"
-                    onError={(event) => {
-                      event.currentTarget.onerror = null
-                      event.currentTarget.src = BRAND_PLACEHOLDER
-                    }}
-                  />
+                <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded border border-border bg-surface-muted sm:size-9">
+                  {item.logoUrl ? (
+                    <img
+                      src={item.logoUrl}
+                      alt=""
+                      className="size-full object-cover"
+                      loading="lazy"
+                      onError={(event) => {
+                        event.currentTarget.onerror = null
+                        event.currentTarget.src = BRAND_PLACEHOLDER
+                      }}
+                    />
+                  ) : (
+                    <span className="text-xs font-bold text-ink-muted" aria-hidden>
+                      {item.name.trim().charAt(0).toUpperCase()}
+                    </span>
+                  )}
                 </span>
                 <span className="text-xs font-medium text-ink group-hover:text-brand sm:text-sm">
                   {item.name}

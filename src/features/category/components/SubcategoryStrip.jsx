@@ -13,7 +13,7 @@ const PREVIEW_COUNT = 4
 /**
  * Subcategory discovery strip — same tile size always; View all only reveals more.
  * @param {{
- *   items: Array<{ slug: string, title: string, imageUrl: string, description?: string, href: string }>,
+ *   items: Array<{ slug: string, title: string, imageUrl: string | null, description?: string, href: string }>,
  *   label?: string,
  * }} props
  */
@@ -56,17 +56,23 @@ export default function SubcategoryStrip({ items, label = 'Shop by sub-category'
               to={item.href}
               className="group flex flex-col items-center gap-2 text-center"
             >
-              <span className="flex aspect-square w-full overflow-hidden rounded-full border border-border bg-surface-muted transition group-hover:border-brand/50 group-hover:shadow-md">
-                <img
-                  src={item.imageUrl}
-                  alt=""
-                  className="size-full object-cover transition duration-300 group-hover:scale-105"
-                  loading="lazy"
-                  onError={(event) => {
-                    event.currentTarget.onerror = null
-                    event.currentTarget.src = PLACEHOLDER
-                  }}
-                />
+              <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-full border border-border bg-surface-muted transition group-hover:border-brand/50 group-hover:shadow-md">
+                {item.imageUrl ? (
+                  <img
+                    src={item.imageUrl}
+                    alt=""
+                    className="size-full object-cover transition duration-300 group-hover:scale-105"
+                    loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.onerror = null
+                      event.currentTarget.src = PLACEHOLDER
+                    }}
+                  />
+                ) : (
+                  <span className="text-2xl font-bold text-ink-muted" aria-hidden>
+                    {item.title.trim().charAt(0).toUpperCase()}
+                  </span>
+                )}
               </span>
               <span className="line-clamp-2 text-xs font-semibold leading-snug text-ink group-hover:text-brand sm:text-sm">
                 {item.title}
