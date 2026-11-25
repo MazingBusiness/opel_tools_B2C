@@ -23,6 +23,7 @@ const PLACEHOLDER =
  *   currentPrice: number,
  *   originalPrice: number,
  *   discountPercentage: number,
+ *   inStock?: boolean,
  * }} props
  */
 export default function ProductCard({
@@ -34,6 +35,7 @@ export default function ProductCard({
   currentPrice,
   originalPrice,
   discountPercentage,
+  inStock = true,
 }) {
   const productHref = getProductDetailHref(id)
   const { addToCart } = useCart()
@@ -64,6 +66,11 @@ export default function ProductCard({
               event.currentTarget.src = PLACEHOLDER
             }}
           />
+          {!inStock ? (
+            <span className="absolute bottom-2 left-2 rounded-md bg-ink/80 px-2 py-0.5 text-xs font-semibold text-ink-inverse">
+              Out of stock
+            </span>
+          ) : null}
           {reviewCount > 0 ? (
             <span className="absolute left-2 top-2 rounded-md bg-surface/95 px-1.5 py-0.5 shadow-sm ring-1 ring-black/5">
               <StarRating rating={rating} reviewCount={reviewCount} />
@@ -111,19 +118,29 @@ export default function ProductCard({
             onClick={(event) => {
               event.preventDefault()
               event.stopPropagation()
-              addToCart(product, 1)
+              if (inStock) addToCart(product, 1)
             }}
-            className="flex size-9 shrink-0 items-center justify-center rounded-md border-2 border-brand text-brand transition hover:bg-brand hover:text-ink-inverse"
-            aria-label="Add to cart"
+            disabled={!inStock}
+            className="flex size-9 shrink-0 items-center justify-center rounded-md border-2 border-brand text-brand transition hover:bg-brand hover:text-ink-inverse disabled:cursor-not-allowed disabled:border-border disabled:text-ink-muted disabled:hover:bg-transparent"
+            aria-label={inStock ? 'Add to cart' : 'Out of stock'}
           >
             <FiShoppingCart className="size-4" />
           </button>
-          <Link
-            to={productHref}
-            className="flex flex-1 items-center justify-center rounded-md bg-highlight px-3 text-sm font-bold text-cta-foreground transition hover:bg-highlight-dark"
-          >
-            Buy now
-          </Link>
+          {inStock ? (
+            <Link
+              to={productHref}
+              className="flex flex-1 items-center justify-center rounded-md bg-highlight px-3 text-sm font-bold text-cta-foreground transition hover:bg-highlight-dark"
+            >
+              Buy now
+            </Link>
+          ) : (
+            <Link
+              to={productHref}
+              className="flex flex-1 items-center justify-center rounded-md border border-border px-3 text-sm font-semibold text-ink-muted transition hover:border-brand hover:text-brand"
+            >
+              View details
+            </Link>
+          )}
         </div>
       </div>
     </article>

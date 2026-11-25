@@ -237,6 +237,13 @@ export function mapProductDetail(response) {
     },
   ]
 
+  // Months from the B2B sync; null when the product has no warranty.
+  const warrantyMonths =
+    Number(body.warranty_months) > 0 ? Number(body.warranty_months) : null
+  if (warrantyMonths) {
+    specs.push({ label: 'Warranty', value: formatWarranty(warrantyMonths) })
+  }
+
   const categoryId = category?.id != null ? Number(category.id) : null
 
   return {
@@ -257,6 +264,7 @@ export function mapProductDetail(response) {
     originalPrice: original > 0 ? original : current,
     discountPercentage,
     inStock: Boolean(body.in_stock),
+    warrantyMonths,
     // No synthetic description fallbacks — API text or "-".
     description: apiText(descriptionRaw),
     longDescription: apiText(descriptionRaw),
@@ -279,4 +287,13 @@ export function mapProductDetail(response) {
     minQty: Number(body.min_qty ?? defaultVariant?.min_qty ?? 1),
     href: body.id != null ? `/products/${body.id}` : '/products',
   }
+}
+
+/** "6-month warranty", "1-year warranty", "18-month warranty". */
+export function formatWarranty(months) {
+  if (months % 12 === 0) {
+    const years = months / 12
+    return `${years}-year warranty`
+  }
+  return `${months}-month warranty`
 }

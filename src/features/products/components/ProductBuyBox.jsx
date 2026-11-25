@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { FiHeart, FiShoppingCart } from 'react-icons/fi'
+import { FiHeart, FiShield, FiShoppingCart } from 'react-icons/fi'
 // Deferred marketing copy (not from catalog API yet):
-// import { FiRefreshCw, FiShield, FiTruck } from 'react-icons/fi'
+// import { FiRefreshCw, FiTruck } from 'react-icons/fi'
 // import StarRating from '../../../shared/components/StarRating'
 import ProductPriceBlock from '../../../shared/components/ProductPriceBlock'
 import QuantityStepper from '../../../shared/components/QuantityStepper'
 import { useCart } from '../../cart/hooks/useCart'
 import { useWishlist } from '../../wishlist/hooks/useWishlist'
 import { MAX_CART_QTY } from '../../cart/utils/cartTotals'
+import { formatWarranty } from '../api/mappers'
 
 /**
  * @param {{ product: object, heading?: string }} props
@@ -104,6 +105,13 @@ export default function ProductBuyBox({ product, heading }) {
       >
         {product.inStock ? 'In stock' : 'Out of stock'}
       </p>
+
+      {product.warrantyMonths ? (
+        <p className="mt-2 flex items-center gap-2 text-sm text-ink-muted">
+          <FiShield className="size-4 shrink-0 text-brand" aria-hidden />
+          {formatWarranty(product.warrantyMonths)}
+        </p>
+      ) : null}
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <span className="text-sm font-medium text-ink-muted">Qty</span>

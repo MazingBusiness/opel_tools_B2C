@@ -1,6 +1,7 @@
 export const MAX_CART_QTY = 99
-export const FREE_SHIPPING_THRESHOLD = 2999
-export const SHIPPING_FEE = 99
+// Shipping is free until a delivery partner is chosen (2026-11-22). Keep in sync with the backend.
+export const FREE_SHIPPING_THRESHOLD = 0
+export const SHIPPING_FEE = 0
 export const GST_RATE = 0.18
 
 /**
