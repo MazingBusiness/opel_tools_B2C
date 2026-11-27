@@ -15,6 +15,7 @@ function formatCountdown(totalSeconds) {
  *   titleId: string,
  *   identifier: string,
  *   delivery?: string,
+ *   sentTo?: string | null,
  *   digits: string[],
  *   error: string,
  *   busy?: boolean,
@@ -31,6 +32,7 @@ export default function AuthOtpStep({
   titleId,
   identifier,
   delivery,
+  sentTo,
   digits,
   error,
   busy = false,
@@ -127,12 +129,21 @@ export default function AuthOtpStep({
         Enter OTP
       </h2>
       <p className="mt-1 text-sm text-ink-muted">
-        {delivery === 'whatsapp'
-          ? "We've sent a code to WhatsApp on "
-          : delivery === 'sms' || delivery === 'log'
-            ? "We've sent a code by SMS to "
-            : "We've sent a code to "}
-        <span className="font-semibold text-ink">{formatIdentifierForDisplay(identifier)}</span>
+        {sentTo ? (
+          <>
+            {"We couldn't reach WhatsApp, so we've sent the code to your email "}
+            <span className="font-semibold text-ink">{sentTo}</span>
+          </>
+        ) : (
+          <>
+            {delivery === 'whatsapp'
+              ? "We've sent a code to WhatsApp on "
+              : delivery === 'sms' || delivery === 'log'
+                ? "We've sent a code by SMS to "
+                : "We've sent a code to "}
+            <span className="font-semibold text-ink">{formatIdentifierForDisplay(identifier)}</span>
+          </>
+        )}
       </p>
 
       <form onSubmit={onVerify} className="mt-5 flex flex-col gap-4">

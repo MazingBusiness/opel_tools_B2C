@@ -16,6 +16,7 @@
  *   ok: boolean,
  *   channel: 'email' | 'phone' | string,
  *   delivery?: 'email' | 'whatsapp' | 'sms' | 'log',
+ *   sent_to?: string | null,
  *   expires_in: number,
  *   resend_after?: number,
  * }} OtpRequestResponse

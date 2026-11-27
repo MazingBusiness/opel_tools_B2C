@@ -10,6 +10,7 @@ import { formatIdentifierForDisplay, parseIdentifier } from '../utils/identifier
 import { useRequestOtpMutation, useVerifyOtpMutation } from '../api/hooks'
 import AuthIdentifierStep from './AuthIdentifierStep'
 import AuthOtpStep from './AuthOtpStep'
+import { SMS_OTP_ENABLED } from '../smsOtp'
 
 const EMPTY_OTP = ['', '', '', '', '', '']
 const DEFAULT_RESEND_COOLDOWN_SECONDS = 45
@@ -38,9 +39,11 @@ function retryAfterFrom(err) {
  * Accepted ≠ delivered: copy never promises delivery.
  * @param {string | undefined} delivery
  * @param {string} identifier
+ * @param {string | null | undefined} [sentTo] masked email when a phone code fell back to email
  */
-function sentMessage(delivery, identifier) {
+function sentMessage(delivery, identifier, sentTo) {
   const who = formatIdentifierForDisplay(identifier)
+  if (sentTo) return `We've sent the code to your email ${sentTo}`
   if (delivery === 'whatsapp') return `We've sent a code to WhatsApp on ${who}`
   if (delivery === 'sms' || delivery === 'log') return `We've sent a code by SMS to ${who}`
   return `We've sent a code to ${who}`
@@ -66,6 +69,7 @@ export default function AuthModal() {
   )
   const [resendEpoch, setResendEpoch] = useState(0)
   const [delivery, setDelivery] = useState(/** @type {string | undefined} */ (undefined))
+  const [sentTo, setSentTo] = useState(/** @type {string | null} */ (null))
   const titleId = useId()
 
   const busy = requestOtp.isPending || verifyOtp.isPending
@@ -152,10 +156,11 @@ export default function AuthModal() {
       const data = await requestOtp.mutateAsync({ identifier: parsed.identifier })
       setResolvedIdentifier(parsed.identifier)
       setDelivery(data.delivery)
+      setSentTo(data.sent_to ?? null)
       setDigits(EMPTY_OTP)
       startResendCooldown(data.resend_after)
       setStep('otp')
-      toast.success(sentMessage(data.delivery, parsed.identifier))
+      toast.success(sentMessage(data.delivery, parsed.identifier, data.sent_to))
     } catch (err) {
       setError(getErrorMessage(err, 'Could not send OTP. Please try again.'))
     }
@@ -198,8 +203,9 @@ export default function AuthModal() {
     try {
       const data = await requestOtp.mutateAsync({ identifier: resolvedIdentifier, ...options })
       setDelivery(data.delivery)
+      setSentTo(data.sent_to ?? null)
       startResendCooldown(data.resend_after)
-      toast.success(sentMessage(data.delivery, resolvedIdentifier))
+      toast.success(sentMessage(data.delivery, resolvedIdentifier, data.sent_to))
     } catch (err) {
       const wait = retryAfterFrom(err)
       if (wait) startResendCooldown(wait)
@@ -215,6 +221,7 @@ export default function AuthModal() {
     setResendCooldownSeconds(DEFAULT_RESEND_COOLDOWN_SECONDS)
     setResendEpoch(0)
     setDelivery(undefined)
+    setSentTo(null)
   }
 
   function handleGoogle() {
@@ -267,6 +274,7 @@ export default function AuthModal() {
             titleId={titleId}
             identifier={resolvedIdentifier}
             delivery={delivery}
+            sentTo={sentTo}
             digits={digits}
             error={error}
             busy={busy}
@@ -278,7 +286,7 @@ export default function AuthModal() {
             }}
             onVerify={handleVerify}
             onResend={() => handleResend()}
-            onResendSms={() => handleResend({ prefer: 'sms' })}
+            onResendSms={SMS_OTP_ENABLED ? () => handleResend({ prefer: 'sms' }) : undefined}
             onBack={handleBack}
           />
         )}

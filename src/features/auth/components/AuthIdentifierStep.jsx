@@ -1,5 +1,6 @@
 import { FcGoogle } from 'react-icons/fc'
 import opelLogo from '../../../assets/images/opelLogo.jpg'
+import { SMS_OTP_ENABLED } from '../smsOtp'
 
 /**
  * @param {{
@@ -36,7 +37,7 @@ export default function AuthIdentifierStep({
           Use your phone or email — one step to get started.
         </p>
         <p className="mt-1 text-xs text-ink-muted">
-          Phone codes are sent on WhatsApp, or by SMS.
+          Phone codes are sent on WhatsApp{SMS_OTP_ENABLED ? ', or by SMS' : ''}.
         </p>
       </div>
 
