@@ -5,7 +5,8 @@ import { useUiStore } from '../../../app/store/useUiStore'
 import { useLocationStore } from '../../../app/store/useLocationStore'
 import { useCurrentProfile } from '../../user/hooks/useCurrentProfile'
 import { INPUT_CLASS, LABEL_CLASS } from '../../user/utils/profileHelpers'
-import { lookupPincode } from '../data/serviceablePincodes'
+import { getErrorMessage } from '../../../shared/api/client'
+import { checkServiceability } from '../api/serviceability'
 
 export default function LocationDialog() {
   const isOpen = useUiStore((s) => s.isLocationDialogOpen)
@@ -18,6 +19,7 @@ export default function LocationDialog() {
   const [pincode, setPincode] = useState('')
   const [error, setError] = useState('')
   const [preview, setPreview] = useState(null)
+  const [checking, setChecking] = useState(false)
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -58,21 +60,35 @@ export default function LocationDialog() {
 
   const savedAddresses = profile?.addresses ?? []
 
-  function handleCheck(event) {
+  async function handleCheck(event) {
     event.preventDefault()
-    const result = lookupPincode(pincode)
-    if (!result.ok) {
-      setError(result.error ?? 'Unable to check this pincode.')
-      setPreview(null)
+    const trimmed = pincode.trim()
+    setPreview(null)
+    if (!/^[1-9]\d{5}$/.test(trimmed)) {
+      setError('Enter a valid 6-digit pincode.')
       return
     }
+    setChecking(true)
     setError('')
-    setPreview({
-      pincode: result.pincode,
-      city: result.city,
-      state: result.state,
-      serviceable: true,
-    })
+    try {
+      const result = await checkServiceability(trimmed)
+      if (result.status === 'unknown') {
+        setError("We couldn't check delivery right now. Please try again in a few minutes.")
+      } else if (!result.serviceable) {
+        setError('Sorry, we do not deliver to this pincode yet.')
+      } else {
+        setPreview({
+          pincode: result.pincode,
+          city: result.city ?? result.district ?? 'Your area',
+          state: result.stateCode ?? '',
+          serviceable: true,
+        })
+      }
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to check this pincode.'))
+    } finally {
+      setChecking(false)
+    }
   }
 
   function applyLocation(next) {
@@ -82,19 +98,7 @@ export default function LocationDialog() {
   }
 
   function handleApplyPincode() {
-    if (!preview) {
-      const result = lookupPincode(pincode)
-      if (!result.ok) {
-        setError(result.error ?? 'Enter a valid pincode.')
-        return
-      }
-      applyLocation({
-        pincode: result.pincode,
-        city: result.city,
-        state: result.state,
-      })
-      return
-    }
+    if (!preview) return
     applyLocation({
       pincode: preview.pincode,
       city: preview.city,
@@ -172,9 +176,10 @@ export default function LocationDialog() {
                 />
                 <button
                   type="submit"
-                  className="shrink-0 rounded-md border-2 border-brand px-4 text-sm font-bold text-brand transition hover:bg-brand hover:text-ink-inverse"
+                  disabled={checking}
+                  className="shrink-0 rounded-md border-2 border-brand px-4 text-sm font-bold text-brand transition hover:bg-brand hover:text-ink-inverse disabled:opacity-50"
                 >
-                  Check
+                  {checking ? 'Checking…' : 'Check'}
                 </button>
               </div>
             </label>
@@ -189,7 +194,7 @@ export default function LocationDialog() {
             <div className="mt-4 rounded-lg border border-border bg-surface-muted px-4 py-3">
               <p className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <FiCheck className="size-4 shrink-0 text-success" />
-                {preview.city}, {preview.state}
+                {[preview.city, preview.state].filter(Boolean).join(', ')}
               </p>
               <p className="mt-1 text-xs text-ink-muted">
                 Pincode {preview.pincode} — we deliver here

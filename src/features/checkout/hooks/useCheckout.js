@@ -6,6 +6,7 @@ import { getCartTotals } from '../../cart/utils/cartTotals'
 import { createOrder as createOrderApi } from '../../order/api/api'
 import { clearCartLocal } from '../../cart/api/hydrate'
 import { getErrorMessage } from '../../../shared/api/client'
+import { checkServiceability } from '../../location/api/serviceability'
 
 /** @typedef {'address' | 'review' | 'payment' | 'success'} CheckoutStep */
 
@@ -57,6 +58,9 @@ export function useCheckout() {
 
   const totals = useMemo(() => getCartTotals(items), [items])
 
+  /** @type {[import('../../location/api/serviceability').Serviceability | null, function]} */
+  const [serviceability, setServiceability] = useState(null)
+
   const selectedAddress = useMemo(
     () => addresses.find((item) => item.id === selectedAddressId) ?? null,
     [addresses, selectedAddressId],
@@ -96,6 +100,35 @@ export function useCheckout() {
     },
     [user, addAddress, addresses.length],
   )
+
+  // Delhivery check for the chosen address; the server re-checks on order.
+  const selectedPincode = selectedAddress?.pincode ?? ''
+  useEffect(() => {
+    if (!selectedPincode) {
+      setServiceability(null)
+      return undefined
+    }
+    let cancelled = false
+    setServiceability(null)
+    checkServiceability(selectedPincode)
+      .then((result) => {
+        if (!cancelled) setServiceability(result)
+      })
+      .catch(() => {
+        if (!cancelled) setServiceability(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [selectedPincode])
+
+  // Move off a payment method Delhivery does not allow for this pincode.
+  useEffect(() => {
+    if (!serviceability || serviceability.status === 'not_serviceable') return
+    if (paymentMethod === 'cod' && serviceability.cod === false) setPaymentMethod('zoho')
+    const onlineBlocked = serviceability.status === 'unknown' || serviceability.prepaid === false
+    if (paymentMethod === 'zoho' && onlineBlocked && serviceability.cod !== false) setPaymentMethod('cod')
+  }, [serviceability, paymentMethod])
 
   const processPayment = useCallback(async () => {
     if (!user || !selectedAddress || items.length === 0) return
@@ -159,6 +192,7 @@ export function useCheckout() {
     paymentError,
     paymentMethod,
     setPaymentMethod,
+    serviceability,
     placedOrder,
     goToStep,
     goNext,

@@ -31,6 +31,7 @@ export default function CheckoutPage() {
     goNext,
     saveNewAddress,
     processPayment,
+    serviceability,
   } = checkout
 
   const isSuccess = step === 'success' || Boolean(placedOrder)
@@ -104,6 +105,7 @@ export default function CheckoutPage() {
               totals={totals}
               paymentMethod={paymentMethod}
               onPaymentMethodChange={setPaymentMethod}
+              serviceability={serviceability}
               isProcessing={isProcessing}
               paymentError={paymentError}
               onPay={processPayment}
