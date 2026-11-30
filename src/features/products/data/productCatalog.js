@@ -46,9 +46,6 @@ function createProduct(opts) {
     subCategorySlug,
     brandSlug,
   } = opts
-  const discountPercentage = Math.round(
-    ((originalPrice - currentPrice) / originalPrice) * 100,
-  )
   return {
     id,
     title,
@@ -57,7 +54,6 @@ function createProduct(opts) {
     reviewCount,
     currentPrice,
     originalPrice,
-    discountPercentage,
     href: `/products/${id}`,
     categorySlug,
     subCategorySlug,

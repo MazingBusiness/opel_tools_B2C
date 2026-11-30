@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { FiTrash2 } from 'react-icons/fi'
 import QuantityStepper from '../../../shared/components/QuantityStepper'
-import { formatPrice } from '../../../shared/utils/formatPrice'
+import { formatPrice, roundedRupees } from '../../../shared/utils/formatPrice'
 import { useUiStore } from '../../../app/store/useUiStore'
 
 const PLACEHOLDER =
@@ -115,7 +115,7 @@ export default function CartLineItem({ item, compact = false, onQtyChange, onRem
           <>
             <div className="mt-1 flex flex-wrap items-baseline gap-2">
               <span className="text-sm font-bold text-ink">{formatPrice(item.unitPrice)}</span>
-              {item.originalPrice > item.unitPrice ? (
+              {roundedRupees(item.originalPrice) > roundedRupees(item.unitPrice) ? (
                 <span className="text-xs text-ink-muted line-through">
                   {formatPrice(item.originalPrice)}
                 </span>

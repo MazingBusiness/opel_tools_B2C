@@ -44,6 +44,7 @@ export function mapOrderDetail(row, opts = {}) {
     shippingAddress: address,
     timeline,
     items,
+    shipments: Array.isArray(row.shipments) ? row.shipments.map((s) => mapShipment(s, Boolean(opts.publicTrack))).filter(Boolean) : [],
   }
 }
 
@@ -122,6 +123,45 @@ function mapTimelineStep(step) {
     at: typeof row.at === 'string' ? row.at : '',
     done: Boolean(row.done),
     current: Boolean(row.current),
+    note: typeof row.note === 'string' && row.note ? row.note : '',
+  }
+}
+
+/**
+ * @param {unknown} row
+ * @param {boolean} publicTrack
+ */
+function mapShipment(row, publicTrack) {
+  if (!row || typeof row !== 'object') return null
+  const s = /** @type {Record<string, unknown>} */ (row)
+  const waybill = typeof s.waybill === 'string' ? s.waybill : ''
+  if (!waybill) return null
+  const events = publicTrack || !Array.isArray(s.events)
+    ? []
+    : s.events.map(mapShipmentEvent).filter(Boolean)
+  return {
+    waybill,
+    trackingStatus: typeof s.tracking_status === 'string' ? s.tracking_status : null,
+    expectedDeliveryDate: typeof s.expected_delivery_date === 'string' ? s.expected_delivery_date : null,
+    location: typeof s.location === 'string' ? s.location : '',
+    lastCheckedAt: typeof s.last_checked_at === 'string' ? s.last_checked_at : null,
+    trackingUrl: typeof s.tracking_url === 'string' ? s.tracking_url : '',
+    events,
+  }
+}
+
+/**
+ * @param {unknown} row
+ */
+function mapShipmentEvent(row) {
+  if (!row || typeof row !== 'object') return null
+  const e = /** @type {Record<string, unknown>} */ (row)
+  return {
+    scan: typeof e.scan === 'string' ? e.scan : '',
+    scanType: typeof e.scan_type === 'string' ? e.scan_type : '',
+    scannedAt: typeof e.scanned_at === 'string' ? e.scanned_at : '',
+    location: typeof e.location === 'string' ? e.location : '',
+    instructions: typeof e.instructions === 'string' ? e.instructions : '',
   }
 }
 

@@ -7,12 +7,9 @@ export function mapWishlistApiItem(row) {
   if (!row || row.available === false || !row.product) return null
   const product = /** @type {Record<string, unknown>} */ (row.product)
   const current = Number(product.unit_price ?? 0)
-  const originalRaw = product.mrp ?? product.list_price ?? product.unit_price
+  const originalRaw =
+    product.comparison_price ?? product.mrp ?? product.list_price ?? product.unit_price
   const original = Number(originalRaw ?? current)
-  const discountPercentage =
-    original > current && original > 0
-      ? Math.round(((original - current) / original) * 100)
-      : 0
   const productId = String(row.product_id ?? product.id ?? '')
 
   const category =
@@ -28,7 +25,6 @@ export function mapWishlistApiItem(row) {
     href: `/products/${productId}`,
     unitPrice: current,
     originalPrice: original > 0 ? original : current,
-    discountPercentage,
     inStock: Boolean(product.in_stock),
     categoryId: category?.id != null ? Number(category.id) : null,
     categorySlug: category?.slug ? String(category.slug) : '',

@@ -9,12 +9,9 @@ export function mapCartApiItem(row) {
   const available = row.available !== false && product && variant
 
   const current = Number(variant?.unit_price ?? 0)
-  const originalRaw = variant?.mrp ?? variant?.list_price ?? variant?.unit_price
+  const originalRaw =
+    variant?.comparison_price ?? variant?.mrp ?? variant?.list_price ?? variant?.unit_price
   const original = Number(originalRaw ?? current)
-  const discountPercentage =
-    original > current && original > 0
-      ? Math.round(((original - current) / original) * 100)
-      : 0
 
   const productId = String(row.product_id ?? product?.id ?? '')
 
@@ -27,7 +24,6 @@ export function mapCartApiItem(row) {
     href: productId ? `/products/${productId}` : '/products',
     unitPrice: current,
     originalPrice: original > 0 ? original : current,
-    discountPercentage,
     qty: Number(row.qty ?? 1),
     available: Boolean(available),
     inStock: Boolean(row.in_stock),

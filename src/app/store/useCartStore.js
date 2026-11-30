@@ -13,7 +13,6 @@ import { MAX_CART_QTY } from '../../features/cart/utils/cartTotals'
  *   href: string,
  *   unitPrice: number,
  *   originalPrice: number,
- *   discountPercentage: number,
  *   qty: number,
  *   available?: boolean,
  *   inStock?: boolean,

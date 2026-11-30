@@ -6,6 +6,7 @@
  *     at: string,
  *     done: boolean,
  *     current: boolean,
+ *     note?: string,
  *   }>
  * }} props
  */
@@ -38,6 +39,9 @@ export default function OrderTimeline({ timeline }) {
             </p>
             {step.at ? (
               <p className="text-xs text-ink-muted">{step.at}</p>
+            ) : null}
+            {step.note ? (
+              <p className="text-xs text-ink-muted">{step.note}</p>
             ) : null}
           </div>
         </li>

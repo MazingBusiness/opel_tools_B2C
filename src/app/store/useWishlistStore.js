@@ -11,7 +11,6 @@ import { productToWishlistItem } from '../../features/wishlist/data/mockWishlist
  *   href: string,
  *   unitPrice: number,
  *   originalPrice: number,
- *   discountPercentage: number,
  *   inStock?: boolean,
  * }} WishlistItem
  */

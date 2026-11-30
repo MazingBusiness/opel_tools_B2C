@@ -95,7 +95,6 @@ export default function ProductBuyBox({ product, heading }) {
         <ProductPriceBlock
           currentPrice={product.currentPrice}
           originalPrice={product.originalPrice}
-          discountPercentage={product.discountPercentage}
           size="lg"
         />
       </div>

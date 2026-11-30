@@ -12,7 +12,6 @@ export function productToCartLine(product, qty = 1) {
     href: product.href ?? `/products/${product.id}`,
     unitPrice: product.currentPrice,
     originalPrice: product.originalPrice,
-    discountPercentage: product.discountPercentage ?? 0,
     qty,
     available: true,
     inStock: product.inStock !== false,

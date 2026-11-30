@@ -4,12 +4,8 @@
  */
 export function mapProductListItem(item) {
   const current = Number(item.unit_price ?? 0)
-  const originalRaw = item.mrp ?? item.list_price ?? item.unit_price
+  const originalRaw = item.comparison_price ?? item.mrp ?? item.list_price ?? item.unit_price
   const original = Number(originalRaw ?? current)
-  const discountPercentage =
-    original > current && original > 0
-      ? Math.round(((original - current) / original) * 100)
-      : 0
 
   return {
     id: String(item.id),
@@ -19,7 +15,6 @@ export function mapProductListItem(item) {
     reviewCount: 0,
     currentPrice: current,
     originalPrice: original > 0 ? original : current,
-    discountPercentage,
     inStock: Boolean(item.in_stock),
     slug: item.slug ? String(item.slug) : '',
     brandSlug: item.brand && typeof item.brand === 'object' && item.brand.slug
@@ -173,6 +168,7 @@ export function mapProductDetail(response) {
     unitPrice: Number(v.unit_price ?? 0),
     listPrice: Number(v.list_price ?? v.unit_price ?? 0),
     mrp: Number(v.mrp ?? v.list_price ?? v.unit_price ?? 0),
+    comparisonPrice: Number(v.comparison_price ?? v.mrp ?? v.list_price ?? v.unit_price ?? 0),
     currentStock: Number(v.current_stock ?? 0),
     inStock: Boolean(v.in_stock),
     minQty: Number(v.min_qty ?? 1),
@@ -183,12 +179,11 @@ export function mapProductDetail(response) {
   const defaultVariant = pickDefaultVariant(variantsRaw)
   const current = Number(defaultVariant?.unit_price ?? 0)
   const originalRaw =
-    defaultVariant?.mrp ?? defaultVariant?.list_price ?? defaultVariant?.unit_price
+    defaultVariant?.comparison_price ??
+    defaultVariant?.mrp ??
+    defaultVariant?.list_price ??
+    defaultVariant?.unit_price
   const original = Number(originalRaw ?? current)
-  const discountPercentage =
-    original > current && original > 0
-      ? Math.round(((original - current) / original) * 100)
-      : 0
 
   const thumb = body.thumbnail_img ? String(body.thumbnail_img) : ''
   // Gallery: photos only (do not include thumbnail_img).
@@ -262,7 +257,6 @@ export function mapProductDetail(response) {
     reviews: [],
     currentPrice: current,
     originalPrice: original > 0 ? original : current,
-    discountPercentage,
     inStock: Boolean(body.in_stock),
     warrantyMonths,
     // No synthetic description fallbacks — API text or "-".

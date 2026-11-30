@@ -22,7 +22,6 @@ const PLACEHOLDER =
  *   reviewCount: number,
  *   currentPrice: number,
  *   originalPrice: number,
- *   discountPercentage: number,
  *   inStock?: boolean,
  * }} props
  */
@@ -34,7 +33,6 @@ export default function ProductCard({
   reviewCount,
   currentPrice,
   originalPrice,
-  discountPercentage,
   inStock = true,
 }) {
   const productHref = getProductDetailHref(id)
@@ -49,7 +47,6 @@ export default function ProductCard({
     href: productHref,
     currentPrice,
     originalPrice,
-    discountPercentage,
   }
 
   return (
@@ -108,7 +105,6 @@ export default function ProductCard({
           <ProductPriceBlock
             currentPrice={currentPrice}
             originalPrice={originalPrice}
-            discountPercentage={discountPercentage}
           />
         </div>
 

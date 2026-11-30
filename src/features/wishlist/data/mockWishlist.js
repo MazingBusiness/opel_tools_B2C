@@ -11,7 +11,6 @@ export function productToWishlistItem(product) {
     href: product.href ?? `/products/${product.id}`,
     unitPrice: product.currentPrice,
     originalPrice: product.originalPrice,
-    discountPercentage: product.discountPercentage ?? 0,
     inStock: product.inStock !== false,
     categoryId: product.categoryId != null ? Number(product.categoryId) : null,
     categorySlug: product.categorySlug ? String(product.categorySlug) : '',

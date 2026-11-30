@@ -7,6 +7,7 @@ import { getErrorMessage } from '../../../shared/api/client'
 import { OrderStatusBadge } from '../../user/components/OrderCard'
 import { useCurrentProfile } from '../../user/hooks/useCurrentProfile'
 import OrderTimeline from '../../user/components/OrderTimeline'
+import ShipmentTracking from '../../user/components/ShipmentTracking'
 
 export default function OrdersPage() {
   const { orderId: routeOrderId } = useParams()
@@ -210,6 +211,8 @@ function TrackResult({ order, isLoggedIn }) {
           <OrderTimeline timeline={order.timeline} />
         </div>
       </section>
+
+      <ShipmentTracking shipments={order.shipments ?? []} />
 
       <section className="rounded-lg border border-border bg-surface p-4 sm:p-5">
         <h3 className="text-sm font-bold text-ink">Items</h3>

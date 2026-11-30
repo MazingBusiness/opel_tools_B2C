@@ -86,7 +86,6 @@ export function useWishlist() {
         href: existing.href,
         currentPrice: existing.unitPrice,
         originalPrice: existing.originalPrice,
-        discountPercentage: existing.discountPercentage,
         inStock: existing.inStock,
       })
       toast.error(getErrorMessage(error, 'Could not remove from wishlist'))
@@ -104,7 +103,6 @@ export function useWishlist() {
       href: item.href,
       currentPrice: item.unitPrice ?? item.currentPrice,
       originalPrice: item.originalPrice,
-      discountPercentage: item.discountPercentage,
       inStock: item.inStock,
     }
   }

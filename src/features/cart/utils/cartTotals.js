@@ -1,3 +1,5 @@
+import { roundedRupees } from '../../../shared/utils/formatPrice'
+
 export const MAX_CART_QTY = 99
 // Shipping is free until a delivery partner is chosen (2026-11-22). Keep in sync with the backend.
 export const FREE_SHIPPING_THRESHOLD = 0
@@ -27,12 +29,14 @@ export function getCartTotals(items) {
     (sum, item) => sum + item.unitPrice * billableQty(item),
     0,
   )
-  const originalTotal = available.reduce(
-    (sum, item) =>
-      sum + (item.originalPrice ?? item.unitPrice) * billableQty(item),
-    0,
-  )
-  const savings = Math.max(0, originalTotal - subtotal)
+  // Display-only: difference between the struck comparison price and the
+  // selling price, using the whole-rupee figures the shopper sees. Not charged.
+  const savings = available.reduce((sum, item) => {
+    const qty = billableQty(item)
+    const current = roundedRupees(item.unitPrice)
+    const original = roundedRupees(item.originalPrice ?? item.unitPrice)
+    return sum + Math.max(0, original - current) * qty
+  }, 0)
   const shipping = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : SHIPPING_FEE
   const amountToFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal)
   const gstIncluded = Math.round((subtotal * GST_RATE) / (1 + GST_RATE))

@@ -7,6 +7,7 @@ import { formatPrice } from '../../../shared/utils/formatPrice'
 import { getErrorMessage } from '../../../shared/api/client'
 import { OrderStatusBadge } from '../components/OrderCard'
 import OrderTimeline from '../components/OrderTimeline'
+import ShipmentTracking from '../components/ShipmentTracking'
 
 export default function ProfileOrderDetailPage() {
   const { orderId } = useParams()
@@ -107,6 +108,8 @@ export default function ProfileOrderDetailPage() {
           <OrderTimeline timeline={order.timeline} />
         </div>
       </section>
+
+      <ShipmentTracking shipments={order.shipments ?? []} showEvents />
 
       <section className="rounded-lg border border-border bg-surface p-4 sm:p-5">
         <h2 className="text-sm font-bold text-ink">Items</h2>
