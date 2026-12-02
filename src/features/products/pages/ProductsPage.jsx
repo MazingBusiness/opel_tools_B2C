@@ -46,6 +46,7 @@ export default function ProductsPage() {
     resultCount,
     isLoading,
     isFetching,
+    isPlaceholderData,
     isError,
     error,
   } = useProductFilters()
@@ -165,9 +166,9 @@ export default function ProductsPage() {
             </div>
           ) : null}
 
-          {!isError && isLoading ? (
+          {!isError && (isLoading || isPlaceholderData) ? (
             <div className={PRODUCT_GRID_CLASS}>
-              {Array.from({ length: 10 }).map((_, index) => (
+              {Array.from({ length: pagination.items.length || 10 }).map((_, index) => (
                 <div
                   key={index}
                   className="aspect-[3/4] animate-pulse rounded-lg border border-border bg-surface-muted"
@@ -178,7 +179,9 @@ export default function ProductsPage() {
 
           {!isError && !isLoading ? (
             <>
-              <ProductResultsGrid products={pagination.items} />
+              {!isPlaceholderData ? (
+                <ProductResultsGrid products={pagination.items} />
+              ) : null}
 
               {resultCount > 0 ? (
                 <ProductPagination

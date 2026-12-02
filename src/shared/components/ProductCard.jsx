@@ -54,6 +54,7 @@ export default function ProductCard({
       <div className="relative">
         <Link to={productHref} className="relative block aspect-square overflow-hidden bg-surface-muted">
           <img
+            key={imageUrl}
             src={imageUrl}
             alt=""
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"

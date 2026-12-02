@@ -311,6 +311,7 @@ export function useProductFilters() {
       groupsQuery.isLoading ||
       (taxonomyReady && productsQuery.isLoading && !productsQuery.data),
     isFetching: productsQuery.isFetching,
+    isPlaceholderData: productsQuery.isPlaceholderData,
     isError: brandsQuery.isError || groupsQuery.isError || productsQuery.isError,
     error: brandsQuery.error || groupsQuery.error || productsQuery.error,
   }
