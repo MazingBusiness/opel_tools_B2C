@@ -1,6 +1,7 @@
 const TRACKING_LABELS = {
   booked: 'Booked',
-  in_transit: 'In transit',
+  picked_up: 'Order Picked Up',
+  in_transit: 'In Transit',
   out_for_delivery: 'Out for delivery',
   delivered: 'Delivered',
   rto: 'Returned to origin',

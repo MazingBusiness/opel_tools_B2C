@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { fetchOrder } from '../../order/api/api'
-import { paymentStatusLabel } from '../../order/utils/orderStatus'
+import { getTrackableShipments, paymentStatusLabel } from '../../order/utils/orderStatus'
 import { orderItemsTotal } from '../../order/utils/orderTotals'
 import { formatPrice } from '../../../shared/utils/formatPrice'
 import { getErrorMessage } from '../../../shared/api/client'
@@ -81,6 +81,7 @@ export default function ProfileOrderDetailPage() {
     : '—'
   const addr = order.shippingAddress
   const shippingFee = order.shipping ?? 0
+  const trackableShipments = getTrackableShipments(order.shipments)
 
   return (
     <div className="flex flex-col gap-4">
@@ -89,16 +90,19 @@ export default function ProfileOrderDetailPage() {
           <h1 className="text-2xl font-extrabold tracking-tight text-ink">{order.id}</h1>
           <p className="mt-1 text-sm text-ink-muted">Placed {placed}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <OrderStatusBadge status={order.status} />
-          {order.status === 'shipped' || order.status === 'processing' ? (
-            <Link
-              to={`/orders/${encodeURIComponent(order.id)}`}
+          {trackableShipments.map((shipment, idx) => (
+            <a
+              key={shipment.waybill || shipment.trackingUrl || idx}
+              href={shipment.trackingUrl}
+              target="_blank"
+              rel="noreferrer"
               className="rounded-md bg-highlight px-3 py-1.5 text-xs font-bold text-cta-foreground transition hover:bg-highlight-dark"
             >
-              Track order
-            </Link>
-          ) : null}
+              {trackableShipments.length === 1 ? 'Track order' : `Track shipment ${idx + 1}`}
+            </a>
+          ))}
         </div>
       </div>
 

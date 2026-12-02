@@ -12,6 +12,7 @@ import { useCurrentProfile } from '../hooks/useCurrentProfile'
 import { useAddresses } from '../../address/hooks/useAddresses'
 import { getCompleteness, resolveDisplayName } from '../utils/profileHelpers'
 import { fetchOrders } from '../../order/api/api'
+import { isActiveOrderStatus } from '../../order/utils/orderStatus'
 import ProfileAvatar from '../components/ProfileAvatar'
 import OrderCard from '../components/OrderCard'
 
@@ -40,9 +41,7 @@ export default function ProfileOverviewPage() {
     }
   }, [user])
 
-  const inTransit = orders.filter(
-    (order) => order.status === 'processing' || order.status === 'shipped',
-  ).length
+  const inTransit = orders.filter((order) => isActiveOrderStatus(order.status)).length
   const recent = orders.slice(0, 3)
 
   const stats = [

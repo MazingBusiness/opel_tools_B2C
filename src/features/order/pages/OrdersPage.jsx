@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { fetchOrders, trackOrder } from '../api/api'
+import { isActiveOrderStatus } from '../utils/orderStatus'
 import { orderItemsTotal } from '../utils/orderTotals'
 import { formatPrice } from '../../../shared/utils/formatPrice'
 import { getErrorMessage } from '../../../shared/api/client'
@@ -64,7 +65,7 @@ export default function OrdersPage() {
       .then(({ orders }) => {
         if (cancelled) return
         setActiveOrders(
-          orders.filter((o) => o.status === 'processing' || o.status === 'shipped'),
+          orders.filter((o) => isActiveOrderStatus(o.status)),
         )
       })
       .catch(() => {

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { formatPrice } from '../../../shared/utils/formatPrice'
 import {
+  getTrackableShipments,
   orderStatusLabel,
   orderStatusStyle,
 } from '../../order/utils/orderStatus'
@@ -29,6 +30,7 @@ export function OrderStatusBadge({ status }) {
  * } }} props
  */
 export default function OrderCard({ order }) {
+  const trackableShipments = getTrackableShipments(order.shipments)
   const total =
     order.grandTotal != null && Number.isFinite(order.grandTotal)
       ? order.grandTotal
@@ -68,21 +70,24 @@ export default function OrderCard({ order }) {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
         <p className="text-sm font-bold text-ink">{formatPrice(total)}</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             to={`/profile/orders/${encodeURIComponent(order.id)}`}
             className="rounded-md border-2 border-brand px-3 py-1.5 text-xs font-bold text-brand transition hover:bg-brand hover:text-ink-inverse"
           >
             View details
           </Link>
-          {order.status === 'shipped' || order.status === 'processing' ? (
-            <Link
-              to={`/orders/${encodeURIComponent(order.id)}`}
+          {trackableShipments.map((shipment, idx) => (
+            <a
+              key={shipment.waybill || shipment.trackingUrl || idx}
+              href={shipment.trackingUrl}
+              target="_blank"
+              rel="noreferrer"
               className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-brand hover:text-brand"
             >
-              Track
-            </Link>
-          ) : null}
+              {trackableShipments.length === 1 ? 'Track order' : `Track shipment ${idx + 1}`}
+            </a>
+          ))}
         </div>
       </div>
     </article>

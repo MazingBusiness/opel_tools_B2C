@@ -2,8 +2,10 @@ export const ORDER_STATUS_FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'pending_payment', label: 'Awaiting payment' },
   { id: 'processing', label: 'Processing' },
-  { id: 'shipped', label: 'Shipped' },
-  { id: 'delivered', label: 'Delivered' },
+  { id: 'packed', label: 'Packed' },
+  { id: 'picked_up', label: 'Order Picked Up' },
+  { id: 'in_transit', label: 'In Transit' },
+  { id: 'completed', label: 'Completed' },
   { id: 'cancelled', label: 'Cancelled' },
   { id: 'failed', label: 'Failed' },
 ]
@@ -11,7 +13,11 @@ export const ORDER_STATUS_FILTERS = [
 export const ORDER_STATUS_STYLES = {
   pending_payment: 'bg-amber-50 text-amber-800',
   processing: 'bg-brand/10 text-brand',
+  packed: 'bg-brand/10 text-brand',
+  picked_up: 'bg-highlight/20 text-ink',
+  in_transit: 'bg-highlight/20 text-ink',
   shipped: 'bg-highlight/20 text-ink',
+  completed: 'bg-success/10 text-success',
   delivered: 'bg-success/10 text-success',
   cancelled: 'bg-red-50 text-red-600',
   failed: 'bg-red-50 text-red-600',
@@ -21,11 +27,40 @@ export const ORDER_STATUS_STYLES = {
 export const ORDER_STATUS_LABELS = {
   pending_payment: 'Awaiting payment',
   processing: 'Processing',
-  shipped: 'Shipped',
-  delivered: 'Delivered',
+  packed: 'Packed',
+  picked_up: 'Order Picked Up',
+  in_transit: 'In Transit',
+  shipped: 'In Transit',
+  completed: 'Completed',
+  delivered: 'Completed',
   cancelled: 'Cancelled',
   failed: 'Failed',
   paid: 'Paid',
+}
+
+const ACTIVE_ORDER_STATUSES = new Set([
+  'processing',
+  'packed',
+  'picked_up',
+  'in_transit',
+  'shipped',
+])
+
+/**
+ * @param {string | undefined | null} status
+ */
+export function isActiveOrderStatus(status) {
+  return Boolean(status && ACTIVE_ORDER_STATUSES.has(status))
+}
+
+/**
+ * @param {Array<{ waybill?: string, trackingUrl?: string }> | undefined | null} shipments
+ */
+export function getTrackableShipments(shipments) {
+  if (!Array.isArray(shipments)) return []
+  return shipments.filter(
+    (s) => s?.trackingStatus !== 'cancelled' && typeof s?.trackingUrl === 'string' && s.trackingUrl.length > 0,
+  )
 }
 
 /**
